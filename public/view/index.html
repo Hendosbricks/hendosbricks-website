@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Hendos Bricklaying</title>
+<link rel="stylesheet" href="/admin/doc.css">
+</head>
+<body class="doc-page">
+<div class="doc-toolbar no-print" id="toolbar" hidden>
+  <button type="button" class="btn btn-line" onclick="window.print()">Print or save as PDF</button>
+</div>
+<main id="doc" class="doc"><p class="muted">Loading…</p></main>
+<script src="/admin/doc.js"></script>
+<script>
+(async function () {
+  const t = new URLSearchParams(location.search).get("t") || "";
+  const el = document.getElementById("doc");
+  try {
+    const r = await fetch("/api/public/doc?t=" + encodeURIComponent(t));
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Not found");
+    document.title = (data.kind === "quote" ? "Quote " : "Tax invoice ") + data.doc.number + " – " + data.business.tradingName;
+    el.innerHTML = HendosDoc.render(data.kind, data.doc, data.business, { acceptable: data.kind === "quote" && data.doc.status === "sent" });
+    document.getElementById("toolbar").hidden = false;
+    const form = document.getElementById("accept-form");
+    if (form) form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector("button"); btn.disabled = true; btn.textContent = "Accepting…";
+      const name = form.querySelector("input").value;
+      const res = await fetch("/api/public/accept?t=" + encodeURIComponent(t), {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name })
+      });
+      const out = await res.json().catch(() => ({}));
+      if (res.ok) { form.outerHTML = '<p class="accepted">Thanks' + (name ? ", " + HendosDoc.esc(name) : "") + '. Quote accepted. We\'ll be in touch to book in your build.</p>'; }
+      else { btn.disabled = false; btn.textContent = "Accept quote"; alertBox(form, out.error || "Something went wrong. Please call us."); }
+    });
+  } catch (err) {
+    el.innerHTML = '<h1>Not available</h1><p>' + HendosDoc.esc(err.message) + '</p><p>Please call Hendos Bricklaying on <a href="tel:+61411984685">0411 984 685</a>.</p>';
+  }
+  function alertBox(form, msg) {
+    let p = form.querySelector(".error"); if (!p) { p = document.createElement("p"); p.className = "error"; form.appendChild(p); }
+    p.textContent = msg;
+  }
+})();
+</script>
+</body>
+</html>
