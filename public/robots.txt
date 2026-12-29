@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /view/
+Sitemap: https://hendosbricks.au/sitemap.xml
