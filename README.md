@@ -14,3 +14,6 @@ Edit the files in `public/` and commit. Netlify publishes each commit to the mai
 
 ## Tests
 `npm install` then `node test/api.test.mjs`.
+
+## Updates
+- 29 Dec 2026: connected to Netlify; setup key added.
