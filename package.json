@@ -1,0 +1,10 @@
+{
+  "name": "hendosbricks",
+  "private": true,
+  "type": "module",
+  "description": "Hendos Bricklaying website plus a private quotes and invoices area, hosted on Netlify.",
+  "dependencies": {
+    "@netlify/blobs": "^10.0.0"
+  },
+  "engines": { "node": ">=20" }
+}
